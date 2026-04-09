@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULIP Returns Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F5F0; --surface: #FFFFFF; --surface2: #F0EDE6;
+    --accent: #1A4731; --accent2: #2D6E50; --accent-light: #E1EDE7;
+    --gold: #C8973A; --gold-light: #FBF3E2;
+    --text: #1A1A1A; --text2: #5A5A5A; --text3: #9A9A9A;
+    --border: #E2DDD5; --border2: #CFC9BE;
+    --danger: #C0392B; --success: #1A7A4A;
+    --radius: 12px; --radius-lg: 20px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  header { padding: 2.5rem 0 2rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .logo-block h1 { font-family: 'DM Serif Display', serif; font-size: 2.2rem; color: var(--accent); letter-spacing: -0.02em; line-height: 1.1; }
+  .logo-block h1 span { color: var(--gold); font-style: italic; }
+  .logo-block p { color: var(--text2); font-size: 0.875rem; margin-top: 0.4rem; font-weight: 300; letter-spacing: 0.03em; }
+  .badge { background: var(--gold-light); color: var(--gold); border: 1px solid #E8C97A; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.35rem 0.85rem; border-radius: 50px; white-space: nowrap; margin-top: 0.5rem; display: inline-block; }
+  .main-grid { display: grid; grid-template-columns: 420px 1fr; gap: 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .card-header { background: var(--accent); padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+  .card-header-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .card-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: #fff; font-weight: 400; }
+  .card-body { padding: 1.5rem; }
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.5rem; }
+  .input-wrap { display: flex; align-items: center; border: 1.5px solid var(--border2); border-radius: var(--radius); background: var(--surface); transition: border-color 0.2s; overflow: hidden; }
+  .input-wrap:focus-within { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(45,110,80,0.1); }
+  .input-prefix, .input-suffix { padding: 0 0.9rem; font-size: 0.85rem; color: var(--text3); background: var(--surface2); height: 44px; display: flex; align-items: center; font-weight: 500; flex-shrink: 0; border-right: 1px solid var(--border); }
+  .input-suffix { border-right: none; border-left: 1px solid var(--border); }
+  .input-wrap input[type="number"] { flex: 1; height: 44px; border: none; outline: none; padding: 0 0.85rem; font-size: 0.95rem; color: var(--text); background: transparent; font-family: 'DM Sans', sans-serif; width: 100%; min-width: 0; }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .slider-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
+  .slider-row input[type="range"] { flex: 1; -webkit-appearance: none; height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--accent2) 0%, var(--accent2) var(--pct, 50%), var(--border2) var(--pct, 50%), var(--border2) 100%); cursor: pointer; outline: none; }
+  .slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); cursor: pointer; }
+  .slider-val { font-size: 0.85rem; font-weight: 600; color: var(--accent); min-width: 38px; text-align: right; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+  .fund-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+  .fund-btn { border: 1.5px solid var(--border2); border-radius: 10px; background: var(--surface); padding: 0.6rem 0.5rem; cursor: pointer; text-align: center; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+  .fund-btn .fund-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+  .fund-btn .fund-name { font-size: 0.72rem; font-weight: 600; color: var(--text2); display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+  .fund-btn .fund-ret { font-size: 0.78rem; color: var(--text3); display: block; }
+  .fund-btn.active { border-color: var(--accent2); background: var(--accent-light); }
+  .fund-btn.active .fund-name { color: var(--accent); }
+  .fund-btn.active .fund-ret { color: var(--accent2); }
+  .fund-btn:hover:not(.active) { border-color: var(--border); background: var(--surface2); }
+  .result-card { position: sticky; top: 1.5rem; }
+  .result-header { background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); padding: 1.5rem; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .result-header p { font-size: 0.78rem; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .corpus-val { font-family: 'DM Serif Display', serif; font-size: 2.6rem; color: #fff; letter-spacing: -0.02em; margin: 0.25rem 0; line-height: 1; }
+  .corpus-sub { font-size: 0.82rem; color: rgba(255,255,255,0.65); }
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+  .metric-box { background: var(--surface); padding: 1rem 1.25rem; }
+  .metric-box .m-label { font-size: 0.72rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .metric-box .m-val { font-size: 1.2rem; font-weight: 600; color: var(--text); margin-top: 3px; }
+  .metric-box .m-val.pos { color: var(--success); }
+  .metric-box .m-val.neg { color: var(--danger); }
+  .chart-section { padding: 1.5rem; }
+  .chart-section h3 { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--text); font-weight: 400; margin-bottom: 1rem; }
+  .bar-chart { display: flex; flex-direction: column; gap: 0.6rem; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 0.78rem; color: var(--text2); min-width: 90px; font-weight: 500; }
+  .bar-track { flex: 1; height: 22px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 0.7rem; font-weight: 600; color: #fff; white-space: nowrap; min-width: 8px; }
+  .bar-fill.invested { background: var(--accent2); }
+  .bar-fill.charges { background: var(--gold); }
+  .bar-fill.returns { background: var(--success); }
+  .bar-amount { font-size: 0.78rem; color: var(--text); font-weight: 600; min-width: 90px; text-align: right; }
+  .xirr-strip { margin: 0 1.5rem 1.5rem; background: var(--gold-light); border: 1px solid #E8C97A; border-radius: var(--radius); padding: 0.9rem 1.2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  .xirr-strip .x-label { font-size: 0.78rem; color: #8B6914; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .xirr-strip .x-val { font-size: 1.4rem; font-weight: 700; color: var(--gold); font-family: 'DM Serif Display', serif; }
+  .xirr-strip .x-note { font-size: 0.72rem; color: #A07820; }
+  .table-section { padding: 0 1.5rem 1.5rem; }
+  .year-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .year-table thead tr th { background: var(--surface2); padding: 0.6rem 0.75rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); font-weight: 600; text-align: right; }
+  .year-table thead tr th:first-child { text-align: left; }
+  .year-table tbody tr td { padding: 0.55rem 0.75rem; text-align: right; border-bottom: 1px solid var(--border); color: var(--text); }
+  .year-table tbody tr td:first-child { text-align: left; font-weight: 500; color: var(--text2); }
+  .year-table tbody tr:last-child td { border-bottom: none; font-weight: 700; color: var(--accent); }
+  .year-table tbody tr:last-child td:first-child { color: var(--accent); }
+  .year-table tbody tr:hover:not(:last-child) td { background: var(--surface2); }
+  .table-scroll { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .table-scroll::-webkit-scrollbar { width: 5px; }
+  .table-scroll::-webkit-scrollbar-track { background: var(--surface2); }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  footer { margin-top: 2.5rem; padding: 1rem 1.25rem; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.75rem; color: var(--text3); line-height: 1.7; }
+  footer strong { color: var(--text2); }
+  @media (max-width: 600px) {
+    .logo-block h1 { font-size: 1.7rem; }
+    .corpus-val { font-size: 2rem; }
+    .fund-grid { grid-template-columns: 1fr 1fr; }
+    .metrics-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <header>
+    <div class="logo-block">
+      <h1>ULIP <span>Returns</span> Calculator</h1>
+      <p>Unit Linked Insurance Plan &middot; Investment Projection Tool</p>
+    </div>
+    <div class="badge">India IRDAI Compliant</div>
+  </header>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">&#9881;</div>
+        <h2>Plan Parameters</h2>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label>Annual Premium</label>
+          <div class="input-wrap">
+            <span class="input-prefix">&#8377;</span>
+            <input type="number" id="premium" value="100000" min="1000" step="1000">
+          </div>
+          <div class="slider-row">
+            <input type="range" id="premiumSlider" min="10000" max="1000000" step="5000" value="100000">
+            <span class="slider-val" id="premiumSliderVal">&#8377;1L</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Policy Term (Years)</label>
+          <div class="input-wrap">
+            <input type="number" id="term" value="20" min="5" max="40">
+            <span class="input-suffix">Yrs</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="termSlider" min="5" max="40" step="1" value="20">
+            <span class="slider-val" id="termSliderVal">20 Yrs</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="field">
+          <label>Fund Type</label>
+          <div class="fund-grid">
+            <button class="fund-btn" data-ret="6" onclick="selectFund(this)">
+              <span class="fund-icon">&#128737;</span>
+              <span class="fund-name">Debt</span>
+              <span class="fund-ret">~6% p.a.</span>
+            </button>
+            <button class="fund-btn active" data-ret="10" onclick="selectFund(this)">
+              <span class="fund-icon">&#9878;</span>
+              <span class="fund-name">Balanced</span>
+              <span class="fund-ret">~10% p.a.</span>
+            </button>
+            <button class="fund-btn" data-ret="14" onclick="selectFund(this)">
+              <span class="fund-icon">&#128200;</span>
+              <span class="fund-name">Equity</span>
+              <span class="fund-ret">~14% p.a.</span>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Expected Return Rate (p.a.)</label>
+          <div class="input-wrap">
+            <input type="number" id="rate" value="10" min="1" max="30" step="0.5">
+            <span class="input-suffix">%</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="rateSlider" min="1" max="30" step="0.5" value="10">
+            <span class="slider-val" id="rateSliderVal">10%</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="field">
+          <label>Premium Allocation Charge (Year 1)</label>
+          <div class="input-wrap">
+            <input type="number" id="alloc1" value="5" min="0" max="30" step="0.5">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Premium Allocation Charge (Year 2+)</label>
+          <div class="input-wrap">
+            <input type="number" id="alloc2" value="2" min="0" max="10" step="0.5">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Fund Management Charge (p.a.)</label>
+          <div class="input-wrap">
+            <input type="number" id="fmc" value="1.35" min="0" max="2.5" step="0.05">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Mortality / Admin Charge (p.a. of fund)</label>
+          <div class="input-wrap">
+            <input type="number" id="mort" value="0.5" min="0" max="5" step="0.1">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card result-card">
+      <div class="result-header">
+        <p>Projected Maturity Corpus</p>
+        <div class="corpus-val" id="corpusVal">&#8377;0</div>
+        <div class="corpus-sub" id="corpusSub">Estimated fund value at maturity</div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="m-label">Total Invested</div>
+          <div class="m-val" id="mInvested">&#8377;0</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Net Gains</div>
+          <div class="m-val pos" id="mGains">&#8377;0</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Total Charges</div>
+          <div class="m-val neg" id="mCharges">&#8377;0</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Returns Multiple</div>
+          <div class="m-val" id="mMultiple">0x</div>
+        </div>
+      </div>
+      <div class="chart-section">
+        <h3>Fund Composition</h3>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="xirr-strip">
+        <div>
+          <div class="x-label">Net XIRR (Post-charges)</div>
+          <div class="x-val" id="xirrVal">0%</div>
+        </div>
+        <div class="x-note">Internal rate of return<br>after all deductions</div>
+      </div>
+      <div class="table-section">
+        <div class="table-scroll">
+          <table class="year-table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Invested (Cum.)</th>
+                <th>Charges (Cum.)</th>
+                <th>Fund Value</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>Disclaimer:</strong> This calculator provides indicative projections for educational purposes only. Actual returns from ULIPs are subject to market risks. Charges may vary by insurer and product. Tax benefits under Section 80C / 10(10D) are subject to prevailing tax laws. Past performance is not indicative of future results. Please read all scheme-related documents carefully before investing. Not financial advice. Credited to <strong>Shamsudeen EP</strong>.
+  </footer>
+</div>
+
+<script>
+  const fmt = n => {
+    if (n >= 1e7) return '\u20B9' + (n/1e7).toFixed(2) + ' Cr';
+    if (n >= 1e5) return '\u20B9' + (n/1e5).toFixed(2) + ' L';
+    return '\u20B9' + Math.round(n).toLocaleString('en-IN');
+  };
+  const fmtFull = n => '\u20B9' + Math.round(n).toLocaleString('en-IN');
+  const getVal = id => parseFloat(document.getElementById(id).value) || 0;
+
+  function selectFund(btn) {
+    document.querySelectorAll('.fund-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const ret = parseFloat(btn.dataset.ret);
+    document.getElementById('rate').value = ret;
+    const slider = document.getElementById('rateSlider');
+    slider.value = ret;
+    updateSliderBg(slider);
+    document.getElementById('rateSliderVal').textContent = ret + '%';
+    calculate();
+  }
+
+  function updateSliderBg(slider) {
+    const pct = ((parseFloat(slider.value) - parseFloat(slider.min)) / (parseFloat(slider.max) - parseFloat(slider.min))) * 100;
+    slider.style.setProperty('--pct', pct + '%');
+  }
+
+  function syncSlider(inputId, sliderId, valId, fmtFn) {
+    const input = document.getElementById(inputId);
+    const slider = document.getElementById(sliderId);
+    const valEl = document.getElementById(valId);
+    input.addEventListener('input', () => {
+      let v = Math.min(Math.max(parseFloat(input.value)||0, parseFloat(slider.min)), parseFloat(slider.max));
+      slider.value = v; updateSliderBg(slider);
+      valEl.textContent = fmtFn(v); calculate();
+    });
+    slider.addEventListener('input', () => {
+      input.value = slider.value; updateSliderBg(slider);
+      valEl.textContent = fmtFn(parseFloat(slider.value)); calculate();
+    });
+  }
+
+  syncSlider('premium','premiumSlider','premiumSliderVal', v => v>=1e5 ? '\u20B9'+(v/1e5).toFixed(1)+'L' : '\u20B9'+(v/1000).toFixed(0)+'K');
+  syncSlider('term','termSlider','termSliderVal', v => v+' Yrs');
+  syncSlider('rate','rateSlider','rateSliderVal', v => v+'%');
+  ['alloc1','alloc2','fmc','mort'].forEach(id => document.getElementById(id).addEventListener('input', calculate));
+  ['premiumSlider','termSlider','rateSlider'].forEach(id => updateSliderBg(document.getElementById(id)));
+
+  function xirr(cfs, dates) {
+    let r = 0.1;
+    for (let i = 0; i < 200; i++) {
+      let f=0, df=0;
+      const t0 = dates[0];
+      for (let j=0; j<cfs.length; j++) {
+        const t = (dates[j]-t0)/31557600000;
+        f += cfs[j]/Math.pow(1+r,t);
+        df += -t*cfs[j]/Math.pow(1+r,t+1);
+      }
+      const rn = r - f/df;
+      if (Math.abs(rn-r) < 1e-8) return rn;
+      r = rn;
+    }
+    return r;
+  }
+
+  function calculate() {
+    const P = getVal('premium'), T = Math.round(getVal('term'));
+    const grossRate = getVal('rate')/100;
+    const alloc1 = getVal('alloc1')/100, alloc2 = getVal('alloc2')/100;
+    const fmcRate = getVal('fmc')/100, mortRate = getVal('mort')/100;
+    if (P<=0 || T<=0) return;
+
+    const netRate = grossRate - fmcRate - mortRate;
+    let fund = 0, totalInvested = 0, totalCharges = 0;
+    const rows = [];
+
+    for (let y=1; y<=T; y++) {
+      const ac = P * (y===1 ? alloc1 : alloc2);
+      const net = P - ac;
+      totalInvested += P;
+      totalCharges += ac;
+      const fundBefore = fund;
+      fund = (fund + net) * (1 + netRate);
+      const impliedFMCMort = (fundBefore + net) * (fmcRate + mortRate);
+      totalCharges += impliedFMCMort;
+      rows.push({ year: y, invested: totalInvested, charges: totalCharges, fund: Math.max(0, fund) });
+    }
+
+    const corpus = Math.max(0, fund);
+    const gains = corpus - totalInvested;
+
+    let netXirr = 0;
+    try {
+      const now = Date.now();
+      const cfs = [], dates = [];
+      for (let y=0; y<T; y++) { cfs.push(-P); dates.push(now + y*365.25*86400000); }
+      cfs.push(corpus); dates.push(now + T*365.25*86400000);
+      netXirr = xirr(cfs, dates) * 100;
+    } catch(e) {}
+
+    document.getElementById('corpusVal').textContent = fmt(corpus);
+    document.getElementById('corpusSub').textContent = `After ${T} years \u00B7 Gross Rate ${(grossRate*100).toFixed(1)}% p.a.`;
+    document.getElementById('mInvested').textContent = fmt(totalInvested);
+    document.getElementById('mGains').textContent = (gains>=0?'+':'') + fmt(Math.abs(gains));
+    document.getElementById('mGains').className = 'm-val ' + (gains>=0?'pos':'neg');
+    document.getElementById('mCharges').textContent = fmt(totalCharges);
+    document.getElementById('mMultiple').textContent = (corpus/totalInvested).toFixed(2) + 'x';
+    document.getElementById('xirrVal').textContent = netXirr.toFixed(2) + '%';
+
+    const barData = [
+      { label: 'Invested', val: totalInvested, cls: 'invested' },
+      { label: 'Charges', val: totalCharges, cls: 'charges' },
+      { label: 'Net Returns', val: Math.max(0, gains), cls: 'returns' },
+    ];
+    document.getElementById('barChart').innerHTML = barData.map(b => {
+      const pct = Math.min(100, (b.val/corpus)*100);
+      return `<div class="bar-row">
+        <div class="bar-label">${b.label}</div>
+        <div class="bar-track"><div class="bar-fill ${b.cls}" style="width:${pct.toFixed(1)}%">${pct>12?pct.toFixed(0)+'%':''}</div></div>
+        <div class="bar-amount">${fmt(b.val)}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('tableBody').innerHTML = rows.map(r =>
+      `<tr><td>Yr ${r.year}</td><td>${fmtFull(r.invested)}</td><td>${fmtFull(r.charges)}</td><td>${fmtFull(r.fund)}</td></tr>`
+    ).join('') + `<tr><td>Maturity</td><td>${fmtFull(totalInvested)}</td><td>${fmtFull(totalCharges)}</td><td>${fmtFull(corpus)}</td></tr>`;
+  }
+
+  calculate();
+</script>
+</body>
+</html>
